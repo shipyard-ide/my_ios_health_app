@@ -11,34 +11,45 @@ struct SummaryView: View {
     
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 20) {
-                    ActivitySummaryCard(activities: healthStore.activityRings)
-                    
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Highlights")
-                            .font(.title2)
-                            .fontWeight(.bold)
+            ZStack {
+                ScrollView {
+                    VStack(spacing: 20) {
+                        ActivitySummaryCard(activities: healthStore.activityRings)
                         
-                        HealthMetricsGrid(metrics: healthStore.healthMetrics)
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Highlights")
+                                .font(.title2)
+                                .fontWeight(.bold)
+                            
+                            HealthMetricsGrid(metrics: healthStore.healthMetrics)
+                        }
+                        
+                        StepGoalCard(healthStore: healthStore)
+                        
+                        LargeMetricCard(
+                            title: "Steps",
+                            value: healthStore.steps.formatted(),
+                            subtitle: "steps today",
+                            icon: "figure.walk",
+                            color: .orange,
+                            data: healthStore.weeklySteps
+                        )
+                        
+                        TrendsSummaryView()
+                        
+                        FavoritesSection()
                     }
-                    
-                    LargeMetricCard(
-                        title: "Steps",
-                        value: healthStore.steps.formatted(),
-                        subtitle: "steps today",
-                        icon: "figure.walk",
-                        color: .orange,
-                        data: healthStore.weeklySteps
-                    )
-                    
-                    TrendsSummaryView()
-                    
-                    FavoritesSection()
+                    .padding()
                 }
-                .padding()
+                .background(Color(.systemBackground))
+                
+                if healthStore.showGoalCelebration {
+                    GoalCelebrationOverlay {
+                        withAnimation { healthStore.showGoalCelebration = false }
+                    }
+                    .transition(.opacity)
+                }
             }
-            .background(Color(.systemBackground))
             .navigationTitle("Summary")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {

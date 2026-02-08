@@ -74,9 +74,23 @@ class HealthDataStore: ObservableObject {
     @Published var standGoal: Double = 12
     
     @Published var steps: Int = 8432
+    @Published var stepGoal: Int = 10000
     @Published var distance: Double = 5.2
     @Published var heartRate: Int = 72
     @Published var sleepHours: Double = 7.5
+    @Published var showGoalCelebration: Bool = false
+    
+    var stepProgress: Double {
+        min(Double(steps) / Double(stepGoal), 1.0)
+    }
+    
+    func addSteps(_ count: Int) {
+        let wasUnderGoal = steps < stepGoal
+        steps += count
+        if wasUnderGoal && steps >= stepGoal {
+            showGoalCelebration = true
+        }
+    }
     
     var activityRings: [ActivityData] {
         [
